@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { saveUser } from "../utils/auth";
+import { api } from "../utils/auth";
 import { FACULTIES, ROLES, LIBRARY_DEPARTMENTS } from "../constants";
 
 export default function Register() {
@@ -15,6 +15,7 @@ export default function Register() {
     confirm: "",
   });
   const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   function handleChange(e) {
@@ -35,27 +36,34 @@ export default function Register() {
     return err;
   }
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    const err = validate();
-    setErrors(err);
-    if (Object.keys(err).length > 0) return;
-    saveUser({
-      fullName: form.fullName.trim(),
-      studentId: form.studentId,
-      email: form.email.trim().toLowerCase(),
-      faculty: form.role === ROLES.STUDENT ? form.faculty : "",
-      department: form.role === ROLES.LIBRARIAN ? form.department : "",
-      role: form.role,
-      password: form.password,
-      phone: "",
-      interests: "",
-      libraryCard: "LIB-" + form.studentId,
-    });
+  async function handleSubmit(e) {
+  e.preventDefault();
+  const err = validate();
+  setErrors(err);
+  if (Object.keys(err).length > 0) return;
 
+  setLoading(true);
+  try {
+    await api("/api/auth/register", {
+      method: "POST",
+      body: {
+        fullName: form.fullName.trim(),
+        studentId: form.studentId,
+        email: form.email.trim().toLowerCase(),
+        role: form.role,
+        faculty: form.role === ROLES.STUDENT ? form.faculty : "",
+        department: form.role === ROLES.LIBRARIAN ? form.department : "",
+        password: form.password,
+      },
+    });
     alert("Account created successfully. Please log in.");
     navigate("/login");
+  } catch (e) {
+    setErrors({ form: e.message });
+  } finally {
+    setLoading(false);
   }
+}
 
   return (
     <div className="page bg-page bg-register">
@@ -114,7 +122,8 @@ export default function Register() {
         <input name="confirm" type="password" value={form.confirm} onChange={handleChange} />
         {errors.confirm && <p className="error">{errors.confirm}</p>}
 
-        <button type="submit">Create account</button>
+        {errors.form && <p className="error">{errors.form}</p>}
+        <button type="submit" disabled={loading}>{loading ? "Creating..." : "Create account"}</button>
         <p className="link">Already have an account? <Link to="/login">Log in</Link></p>
       </form>
     </div>

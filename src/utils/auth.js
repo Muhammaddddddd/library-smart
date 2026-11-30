@@ -1,5 +1,7 @@
 const USER_KEY = "user";
-const LOGGED_IN_KEY = "loggedIn";
+const TOKEN_KEY = "token";
+
+export const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 export function getUser() {
   try {
@@ -9,18 +11,52 @@ export function getUser() {
   }
 }
 
+// بيحدّث نسخة اليوزر المحفوظة في المتصفح (من غير باسورد)
 export function saveUser(user) {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
-export function login() {
-  localStorage.setItem(LOGGED_IN_KEY, "true");
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+// بعد اللوجين: نحفظ التوكن واليوزر
+export function saveSession(token, user) {
+  localStorage.setItem(TOKEN_KEY, token);
+  saveUser(user);
 }
 
 export function logout() {
-  localStorage.removeItem(LOGGED_IN_KEY);
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+  localStorage.removeItem("loggedIn"); // مفتاح قديم
 }
 
 export function isLoggedIn() {
-  return localStorage.getItem(LOGGED_IN_KEY) === "true" && getUser() !== null;
+  return !!getToken() && getUser() !== null;
+}
+
+// دالة موحّدة لاستدعاء الـ API
+export async function api(path, { method = "GET", body, auth = false } = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (auth && getToken()) headers.Authorization = `Bearer ${getToken()}`;
+
+  let res;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error("Cannot reach the server. Make sure it is running.");
+  }
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.message || "Something went wrong");
+    err.status = res.status;
+    throw err;
+  }
+  return data;
 }

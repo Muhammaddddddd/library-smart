@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getUser, login } from "../utils/auth";
+import { api, saveSession } from "../utils/auth";
 import { ROLES } from "../constants";
 
 export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   function handleChange(e) {
@@ -19,7 +20,7 @@ export default function Login() {
     return err;
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const err = validate();
     if (Object.keys(err).length > 0) {
@@ -27,20 +28,19 @@ export default function Login() {
       return;
     }
 
-    const user = getUser();
-    if (!user) {
-      setErrors({ form: "No account found. Please register first." });
-      return;
+    setLoading(true);
+    try {
+      const { token, user } = await api("/api/auth/login", {
+        method: "POST",
+        body: { email: form.email.trim().toLowerCase(), password: form.password },
+      });
+      saveSession(token, user);
+      navigate(user.role === ROLES.LIBRARIAN ? "/librarian-profile" : "/student-profile");
+    } catch (e) {
+      setErrors({ form: e.message });
+    } finally {
+      setLoading(false);
     }
-
-    const emailOk = user.email === form.email.trim().toLowerCase();
-    if (!emailOk || user.password !== form.password) {
-      setErrors({ form: "Incorrect email or password" });
-      return;
-    }
-
-    login();
-    navigate(user.role === ROLES.LIBRARIAN ? "/librarian-profile" : "/student-profile");
   }
 
   return (
@@ -59,7 +59,7 @@ export default function Login() {
 
         {errors.form && <p className="error">{errors.form}</p>}
 
-        <button type="submit">Log in</button>
+        <button type="submit" disabled={loading}>{loading ? "Logging in..." : "Log in"}</button>
         <p className="link">Don't have an account? <Link to="/register">Register</Link></p>
       </form>
     </div>

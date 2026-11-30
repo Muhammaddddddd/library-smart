@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { getUser, saveUser, isLoggedIn, logout } from "../utils/auth";
+import { getUser, saveUser, isLoggedIn, logout, api } from "../utils/auth";
 import { ROLES, LIBRARY_DEPARTMENTS } from "../constants";
 
 export default function LibrarianProfile() {
@@ -33,19 +33,32 @@ export default function LibrarianProfile() {
     return err;
   }
 
-  function handleSave() {
-    const err = validate();
-    setErrors(err);
-    if (Object.keys(err).length > 0) return;
+  async function handleSave() {
+  const err = validate();
+  setErrors(err);
+  if (Object.keys(err).length > 0) return;
 
-    saveUser({
-      ...user,
-      fullName: form.fullName.trim(),
-      phone: form.phone,
-      department: form.department,
+  try {
+    const { user: updated } = await api("/api/auth/profile", {
+      method: "PUT",
+      auth: true,
+      body: {
+        fullName: form.fullName.trim(),
+        phone: form.phone,
+        department: form.department,
+      },
     });
+    saveUser(updated);
     setEditing(false);
+  } catch (e) {
+    if (e.status === 401) {
+      logout();
+      navigate("/login");
+      return;
+    }
+    setErrors({ form: e.message });
   }
+}
 
   function handleCancel() {
     setForm({
@@ -108,7 +121,7 @@ export default function LibrarianProfile() {
         ) : (
           <p>{user.phone || "Not added yet"}</p>
         )}
-
+        {errors.form && <p className="error">{errors.form}</p>}
         <label>Library card</label>
         <p>{user.libraryCard}</p>
 
