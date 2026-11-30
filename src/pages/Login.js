@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { api, saveSession } from "../utils/auth";
 import { ROLES } from "../constants";
 
 export default function Login() {
-  const [form, setForm] = useState({ email: "", password: "" });
-  const [errors, setErrors] = useState({});
-  const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+const location = useLocation();
+const [form, setForm] = useState({ email: location.state?.email || "", password: "" });
+const [errors, setErrors] = useState({});
+const [loading, setLoading] = useState(false);
+const navigate = useNavigate();
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -48,6 +49,9 @@ export default function Login() {
       <form className="card" onSubmit={handleSubmit} noValidate>
         <h2>Welcome back</h2>
         <p className="subtitle">Log in to search, reserve and review books.</p>
+        {location.state?.registered && (
+        <p className="success">Account created successfully. Please log in.</p>
+        )}
 
         <label>Email</label>
         <input name="email" type="email" value={form.email} onChange={handleChange} />

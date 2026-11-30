@@ -56,8 +56,9 @@ export default function Register() {
         password: form.password,
       },
     });
-    alert("Account created successfully. Please log in.");
-    navigate("/login");
+    navigate("/login", {
+  state: { registered: true, email: form.email.trim().toLowerCase() },
+});
   } catch (e) {
     setErrors({ form: e.message });
   } finally {
