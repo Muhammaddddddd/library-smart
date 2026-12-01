@@ -75,7 +75,6 @@ export default function Navbar() {
   const { items } = useCart();
   const user = getUser();
 
-  // no navbar on the auth pages or when nobody is logged in
   if (pathname === "/login" || pathname === "/register") return null;
   if (!isLoggedIn() || !user) return null;
 

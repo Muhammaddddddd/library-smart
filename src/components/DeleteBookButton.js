@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { deleteBook } from "../utils/books";
 
-// حذف آمن: بيسأل الأول، والسيرفر بيرفض لو فيه حجوزات شغالة على الكتاب
 export default function DeleteBookButton({ book, onDeleted, onError }) {
   const [busy, setBusy] = useState(false);
 
