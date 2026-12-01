@@ -10,6 +10,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import { CartProvider } from "./context/CartContext";
 import "./styles.css";
 import Cart from "./pages/Cart";
+import BookDetails from "./pages/BookDetails";
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
           <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
           <Route path="/books" element={<ProtectedRoute><Books /></ProtectedRoute>} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/books/:id" element={<BookDetails />} />
         </Routes>
       </CartProvider>
     </BrowserRouter>

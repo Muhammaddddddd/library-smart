@@ -2,28 +2,27 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { getUser } from "../utils/auth";
 import { ROLES } from "../constants";
-import Reviews from "../components/Reviews";
 import { getBooks } from "../utils/books";
 import SearchBar from "../components/SearchBar";
 import BookCard from "../components/BookCard";
 
 export default function Books() {
-  const [selectedBookId, setSelectedBookId] = useState(null);
   const user = getUser();
   const [books, setBooks] = useState([]);
   const [filters, setFilters] = useState({ query: "", category: "", availableOnly: false });
 
   useEffect(() => {
-    getBooks().then(setBooks);
+    getBooks().then((data) => {
+      setBooks(Array.isArray(data) ? data : []);
+    });
   }, []);
 
   function handleFilterChange(name, value) {
-    setFilters({ ...filters, [name]: value });
+    setFilters((prev) => ({ ...prev, [name]: value }));
   }
 
-  // categories come from the data itself, so new books add new options automatically
   const categories = useMemo(
-    () => [...new Set(books.map((b) => b.category))].sort(),
+    () => [...new Set(books.map((b) => b.category).filter(Boolean))].sort(),
     [books]
   );
 
@@ -31,7 +30,7 @@ export default function Books() {
     const q = filters.query.trim().toLowerCase();
     return books.filter(
       (b) =>
-        (!q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)) &&
+        (!q || b.title?.toLowerCase().includes(q) || b.author?.toLowerCase().includes(q)) &&
         (!filters.category || b.category === filters.category) &&
         (!filters.availableOnly || b.copiesAvailable > 0)
     );
@@ -63,22 +62,19 @@ export default function Books() {
         </div>
       ) : (
         <div className="book-grid">
-          {results.map((b) => (
-            <div key={b.id} className="book-item">
-              <BookCard book={b} />
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setSelectedBookId(b.id)}
-              >
-                Reviews
-              </button>
-            </div>
-          ))}
+          {results.map((b) => {
+            const bookId = b.id || b._id;
+            return (
+              <div key={bookId} className="book-item">
+                <BookCard book={b} />
+                <Link to={`/books/${bookId}`} className="btn btn-primary">
+                  Reviews
+                </Link>
+              </div>
+            );
+          })}
         </div>
       )}
-
-      {selectedBookId && <Reviews bookId={selectedBookId} />}
     </div>
   );
 }
