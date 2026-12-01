@@ -29,7 +29,13 @@ const HomeIcon = () => (
     <path d="M5 10v10h5v-6h4v6h5V10" />
   </Icon>
 );
-
+const RequestsIcon = () => (
+  <Icon>
+    <rect x="5" y="4" width="14" height="17" rx="2" />
+    <path d="M9 4h6v3H9z" />
+    <path d="M9 12h6M9 16h6" />
+  </Icon>
+);
 const BookIcon = () => (
   <Icon>
     <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z" />
@@ -92,6 +98,12 @@ export default function Navbar() {
         <BookIcon />
         <span className="nav-label">Books</span>
       </NavLink>
+      {isLibrarian && (
+  <NavLink to="/requests" className={linkClass}>
+    <RequestsIcon />
+    <span className="nav-label">Requests</span>
+  </NavLink>
+)}
 
       {!isLibrarian && (
         <NavLink to="/cart" className={linkClass}>

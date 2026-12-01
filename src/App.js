@@ -11,6 +11,8 @@ import { CartProvider } from "./context/CartContext";
 import "./styles.css";
 import Cart from "./pages/Cart";
 import BookDetails from "./pages/BookDetails";
+import Requests from "./pages/Requests";
+import { ROLES } from "./constants";
 
 function App() {
   return (
@@ -25,6 +27,8 @@ function App() {
           <Route path="/librarian-profile" element={<LibrarianProfile />} />
           <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
           <Route path="/books" element={<ProtectedRoute><Books /></ProtectedRoute>} />
+          <Route path="/cart" element={<ProtectedRoute role={ROLES.STUDENT}><Cart /></ProtectedRoute>} />
+<Route path="/requests" element={<ProtectedRoute role={ROLES.LIBRARIAN}><Requests /></ProtectedRoute>} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/books/:id" element={<BookDetails />} />
         </Routes>

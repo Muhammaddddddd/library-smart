@@ -5,7 +5,8 @@ const CartContext = createContext(null);
 
 function loadCart() {
   try {
-    return JSON.parse(localStorage.getItem(CART_KEY)) || [];
+    const saved = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+    return saved.map((i) => ({ ...i, qty: i.qty || 1 }));
   } catch {
     return [];
   }
@@ -19,22 +20,57 @@ export function CartProvider({ children }) {
     localStorage.setItem(CART_KEY, JSON.stringify(items));
   }, [items]);
 
-  function isInCart(id) {
-    return items.some((i) => i.id === id);
+  // total number of books in the cart (the number shown in the navbar)
+  const count = items.reduce((sum, i) => sum + i.qty, 0);
+
+  function getQty(id) {
+    const item = items.find((i) => i.id === id);
+    return item ? item.qty : 0;
   }
 
-  // returns true if added, false if refused (no copies left or already in cart)
+  function isInCart(id) {
+    return getQty(id) > 0;
+  }
+
+  // returns true if added, false if there are no more copies to add
   function addToCart(book) {
-    if (book.copiesAvailable < 1 || isInCart(book.id)) return false;
-    setItems([
-      ...items,
-      { id: book.id, title: book.title, author: book.author, coverImage: book.coverImage },
-    ]);
+    const current = getQty(book.id);
+    if (current >= book.copiesAvailable) return false;
+
+    if (current === 0) {
+      setItems([
+        ...items,
+        {
+          id: book.id,
+          title: book.title,
+          author: book.author,
+          coverImage: book.coverImage,
+          qty: 1,
+        },
+      ]);
+    } else {
+      setItems(items.map((i) => (i.id === book.id ? { ...i, qty: i.qty + 1 } : i)));
+    }
     return true;
+  }
+
+  // one less copy; when it reaches 0 the book leaves the cart
+  function decreaseQty(id) {
+    const current = getQty(id);
+    if (current <= 1) {
+      setItems(items.filter((i) => i.id !== id));
+    } else {
+      setItems(items.map((i) => (i.id === id ? { ...i, qty: i.qty - 1 } : i)));
+    }
   }
 
   function removeFromCart(id) {
     setItems(items.filter((i) => i.id !== id));
+  }
+
+  // remove several books at once (used after a request is sent)
+  function removeItems(ids) {
+    setItems(items.filter((i) => !ids.includes(i.id)));
   }
 
   function clearCart() {
@@ -42,7 +78,19 @@ export function CartProvider({ children }) {
   }
 
   return (
-    <CartContext.Provider value={{ items, isInCart, addToCart, removeFromCart, clearCart }}>
+    <CartContext.Provider
+      value={{
+        items,
+        count,
+        getQty,
+        isInCart,
+        addToCart,
+        decreaseQty,
+        removeFromCart,
+        removeItems,
+        clearCart,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );
