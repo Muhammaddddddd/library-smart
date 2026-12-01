@@ -11,7 +11,10 @@ import { CartProvider } from "./context/CartContext";
 import "./styles.css";
 import Cart from "./pages/Cart";
 import BookDetails from "./pages/BookDetails";
-import Requests from "./pages/Requests";
+import Reservations from "./pages/Reservations";
+import MyReservations from "./pages/MyReservations";
+import AddBook from "./pages/AddBook";
+import EditBook from "./pages/EditBook";
 import { ROLES } from "./constants";
 
 function App() {
@@ -28,9 +31,12 @@ function App() {
           <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
           <Route path="/books" element={<ProtectedRoute><Books /></ProtectedRoute>} />
           <Route path="/cart" element={<ProtectedRoute role={ROLES.STUDENT}><Cart /></ProtectedRoute>} />
-<Route path="/requests" element={<ProtectedRoute role={ROLES.LIBRARIAN}><Requests /></ProtectedRoute>} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/books/:id" element={<BookDetails />} />
+<Route path="/reservations" element={<ProtectedRoute role={ROLES.LIBRARIAN}><Reservations /></ProtectedRoute>} />
+          <Route path="/requests" element={<Navigate to="/reservations" replace />} />
+          <Route path="/my-reservations" element={<ProtectedRoute role={ROLES.STUDENT}><MyReservations /></ProtectedRoute>} />
+          <Route path="/books/new" element={<ProtectedRoute role={ROLES.LIBRARIAN}><AddBook /></ProtectedRoute>} />
+          <Route path="/books/:id/edit" element={<ProtectedRoute role={ROLES.LIBRARIAN}><EditBook /></ProtectedRoute>} />
+          <Route path="/books/:id" element={<ProtectedRoute><BookDetails /></ProtectedRoute>} />
         </Routes>
       </CartProvider>
     </BrowserRouter>

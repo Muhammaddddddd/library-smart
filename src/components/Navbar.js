@@ -99,18 +99,24 @@ export default function Navbar() {
         <span className="nav-label">Books</span>
       </NavLink>
       {isLibrarian && (
-  <NavLink to="/requests" className={linkClass}>
-    <RequestsIcon />
-    <span className="nav-label">Requests</span>
-  </NavLink>
-)}
+        <NavLink to="/reservations" className={linkClass}>
+          <RequestsIcon />
+          <span className="nav-label">Reservations</span>
+        </NavLink>
+      )}
 
       {!isLibrarian && (
-        <NavLink to="/cart" className={linkClass}>
-          <CartIcon />
-          <span className="nav-label">Cart</span>
-          {items.length > 0 && <span className="cart-count">{items.length}</span>}
-        </NavLink>
+        <>
+          <NavLink to="/cart" className={linkClass}>
+            <CartIcon />
+            <span className="nav-label">Cart</span>
+            {items.length > 0 && <span className="cart-count">{items.length}</span>}
+          </NavLink>
+          <NavLink to="/my-reservations" className={linkClass}>
+            <RequestsIcon />
+            <span className="nav-label">My reservations</span>
+          </NavLink>
+        </>
       )}
 
       <div className="nav-right" style={{ marginLeft: "auto", display: "flex", gap: "24px" }}>

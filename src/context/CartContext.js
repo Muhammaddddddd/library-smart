@@ -1,11 +1,22 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { getUser } from "../utils/auth";
 
-const CART_KEY = "sl_cart";
 const CartContext = createContext(null);
 
-function loadCart() {
+// كل يوزر له سلته الخاصة (علشان حسابين على نفس المتصفح ما يشاركوش السلة)
+function currentUserId() {
+  return getUser()?.id || null;
+}
+
+function cartKey(userId) {
+  return userId ? `sl_cart_${userId}` : null;
+}
+
+function loadCart(userId) {
+  const key = cartKey(userId);
+  if (!key) return [];
   try {
-    const saved = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+    const saved = JSON.parse(localStorage.getItem(key)) || [];
     return saved.map((i) => ({ ...i, qty: i.qty || 1 }));
   } catch {
     return [];
@@ -13,12 +24,32 @@ function loadCart() {
 }
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState(loadCart);
+  const [cart, setCart] = useState(() => {
+    const userId = currentUserId();
+    return { userId, items: loadCart(userId) };
+  });
+  const items = cart.items;
 
-  // keep localStorage in sync with the cart state
+  // نفس الاستخدام القديم: setItems([...]) أو setItems(fn)
+  function setItems(next) {
+    setCart((c) => ({ ...c, items: typeof next === "function" ? next(c.items) : next }));
+  }
+
+  // لما حد يعمل login أو logout نحمّل سلة اليوزر الجديد
   useEffect(() => {
-    localStorage.setItem(CART_KEY, JSON.stringify(items));
-  }, [items]);
+    function sync() {
+      const userId = currentUserId();
+      setCart((c) => (c.userId === userId ? c : { userId, items: loadCart(userId) }));
+    }
+    window.addEventListener("auth-changed", sync);
+    return () => window.removeEventListener("auth-changed", sync);
+  }, []);
+
+  // نحفظ السلة تحت مفتاح اليوزر الحالي
+  useEffect(() => {
+    const key = cartKey(cart.userId);
+    if (key) localStorage.setItem(key, JSON.stringify(cart.items));
+  }, [cart]);
 
   // total number of books in the cart (the number shown in the navbar)
   const count = items.reduce((sum, i) => sum + i.qty, 0);

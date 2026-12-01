@@ -16,23 +16,27 @@ export default function StudentProfile() {
     interests: user?.interests || "",
   });
   const [errors, setErrors] = useState({});
-  const [photoFile, setPhotoFile] = useState(null);
-const [preview, setPreview] = useState(null);
+  const [photo, setPhoto] = useState(undefined); // undefined = من غير تغيير، "" = اتشالت، غير كده = data URL جديد
 
   if (!isLoggedIn() || !user || user.role !== ROLES.STUDENT) {
     return <Navigate to="/login" replace />;
   }
   function handlePhotoChange(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  if (file.size > 2 * 1024 * 1024) {
-    setErrors((prev) => ({ ...prev, photo: "Image must be under 2MB" }));
-    return;
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+      setErrors((prev) => ({ ...prev, photo: "Please choose a PNG, JPEG or WEBP image" }));
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, photo: "Image must be under 1MB" }));
+      return;
+    }
+    setErrors((prev) => ({ ...prev, photo: undefined }));
+    const reader = new FileReader();
+    reader.onload = () => setPhoto(reader.result); // data URL، بيتبعت للسيرفر مع Save
+    reader.readAsDataURL(file);
   }
-  setErrors((prev) => ({ ...prev, photo: undefined }));
-  setPhotoFile(file);
-  setPreview(URL.createObjectURL(file));
-}
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -58,6 +62,7 @@ const [preview, setPreview] = useState(null);
       method: "PUT",
       auth: true,
       body: {
+        ...(photo !== undefined && { photoUrl: photo }),
         fullName: form.fullName.trim(),
         phone: form.phone,
         faculty: form.faculty,
@@ -65,6 +70,7 @@ const [preview, setPreview] = useState(null);
       },
     });
     saveUser(updated);
+    setPhoto(undefined);
     setEditing(false);
   } catch (e) {
     if (e.status === 401) {
@@ -84,6 +90,7 @@ const [preview, setPreview] = useState(null);
       interests: user.interests || "",
     });
     setErrors({});
+    setPhoto(undefined);
     setEditing(false);
   }
 
@@ -91,7 +98,7 @@ const [preview, setPreview] = useState(null);
     logout();
     navigate("/login");
   }
-  const photoSrc = preview || user?.photoUrl;
+  const photoSrc = photo !== undefined ? photo : user?.photoUrl;
 
   return (
    <div className="page bg-page bg-student">
@@ -133,6 +140,9 @@ const [preview, setPreview] = useState(null);
         onChange={handlePhotoChange}
       />
       {errors.photo && <p className="error">{errors.photo}</p>}
+      {photoSrc && (
+        <button type="button" onClick={() => setPhoto("")}>Remove photo</button>
+      )}
     </>
   )}
 </div>

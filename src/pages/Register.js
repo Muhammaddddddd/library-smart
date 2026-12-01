@@ -11,6 +11,7 @@ export default function Register() {
     email: "",
     faculty: "",    
     department: "",
+    librarianCode: "",
     role: ROLES.STUDENT,
     password: "",
     confirm: "",
@@ -31,6 +32,7 @@ export default function Register() {
     if (!/^\S+@\S+\.\S+$/.test(form.email)) err.email = "Enter a valid email address";
        if (form.role === ROLES.STUDENT && !form.faculty) err.faculty = "Please choose your faculty";
     if (form.role === ROLES.LIBRARIAN && !form.department) err.department = "Please choose your department";
+    if (form.role === ROLES.LIBRARIAN && !form.librarianCode.trim()) err.librarianCode = "Librarian code is required";
     if (form.password.length < 6 || !/\d/.test(form.password))
       err.password = "Password must be at least 6 characters and include a number";
     if (form.confirm !== form.password) err.confirm = "Passwords do not match";
@@ -54,6 +56,7 @@ export default function Register() {
         role: form.role,
         faculty: form.role === ROLES.STUDENT ? form.faculty : "",
         department: form.role === ROLES.LIBRARIAN ? form.department : "",
+        librarianCode: form.role === ROLES.LIBRARIAN ? form.librarianCode.trim() : undefined,
         password: form.password,
       },
     });
@@ -111,6 +114,10 @@ export default function Register() {
               ))}
             </select>
             {errors.department && <p className="error">{errors.department}</p>}
+
+            <label>Librarian code</label>
+            <input name="librarianCode" type="password" value={form.librarianCode} onChange={handleChange} placeholder="Given by the library admin" />
+            {errors.librarianCode && <p className="error">{errors.librarianCode}</p>}
           </>
         )}
         {errors.faculty && <p className="error">{errors.faculty}</p>}

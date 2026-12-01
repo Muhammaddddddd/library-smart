@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getUser } from "../utils/auth";
-import BookForm from "../components/BookForm";
 import { ROLES } from "../constants";
 import { getBooks } from "../utils/books";
 import { useCart } from "../context/CartContext";
@@ -13,7 +12,9 @@ export default function Home() {
   const [books, setBooks] = useState([]);
 
   useEffect(() => {
-    getBooks().then(setBooks);
+    getBooks()
+      .then((data) => setBooks(Array.isArray(data) ? data : []))
+      .catch(() => setBooks([]));
   }, []);
 
   const isLibrarian = user?.role === ROLES.LIBRARIAN;
@@ -22,7 +23,7 @@ export default function Home() {
   const totalCopies = books.reduce((sum, b) => sum + b.copiesAvailable, 0);
   const outOfStock = books.filter((b) => b.copiesAvailable === 0).length;
   const latest = [...books]
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))
     .slice(0, 3);
 
   return (
@@ -44,13 +45,6 @@ export default function Home() {
           </>
         )}
       </div>
-
-      {isLibrarian && (
-        <BookForm
-          submitLabel="Add Book"
-          onSubmit={(bookData) => console.log("New book:", bookData)}
-        />
-      )}
 
       <div className="quick-links">
         <Link to="/books" className="btn">Browse books</Link>
