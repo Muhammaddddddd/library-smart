@@ -99,11 +99,11 @@ export default function Navbar() {
         <span className="nav-label">Books</span>
       </NavLink>
       {isLibrarian && (
-  <NavLink to="/requests" className={linkClass}>
-    <RequestsIcon />
-    <span className="nav-label">Requests</span>
-  </NavLink>
-)}
+        <NavLink to="/reservations" className={linkClass}>
+          <RequestsIcon />
+          <span className="nav-label">Reservations</span>
+        </NavLink>
+      )}
 
       {!isLibrarian && (
         <>
