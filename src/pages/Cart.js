@@ -5,15 +5,15 @@ import { createReservation } from "../utils/reservations";
 import { logout } from "../utils/auth";
 import { useCart } from "../context/CartContext";
 
-// small buttons inside the table (the global button style is full width)
+
 const smallBtn = { width: "auto", marginTop: 0, padding: "4px 12px" };
 
 export default function Cart() {
   const navigate = useNavigate();
   const { items, count, addToCart, decreaseQty, removeFromCart, clearCart } = useCart();
 
-  const [books, setBooks] = useState({}); // bookId -> latest book data
-  const [message, setMessage] = useState(null); // { type: "success" | "error", text }
+  const [books, setBooks] = useState({}); 
+  const [message, setMessage] = useState(null); 
   const [submitting, setSubmitting] = useState(false);
 
   function loadBooks() {
@@ -32,7 +32,7 @@ export default function Cart() {
     loadBooks();
   }, []);
 
-  // Confirm = الحجز اتم على طول (مفيش request بيروح للـ librarian)
+  
   async function handleConfirm() {
     setSubmitting(true);
     setMessage(null);
@@ -49,10 +49,10 @@ export default function Cart() {
         navigate("/login");
         return;
       }
-      // مثال: Only 1 copies of "Clean Code" are available
+     
       setMessage({ type: "error", text: err.message || "Could not confirm your reservation" });
     } finally {
-      await loadBooks(); // نحدّث الأرقام بعد النجاح أو الفشل
+      await loadBooks(); 
       setSubmitting(false);
     }
   }

@@ -30,7 +30,7 @@ function Avatar({ user }) {
 }
 
 function BookRow({ item }) {
-  const book = item.book; // ممكن يبقى null لو الكتاب اتمسح
+  const book = item.book; 
   const title = book?.title || item.title;
   const author = book?.author || item.author;
   return (
@@ -80,7 +80,6 @@ function BookRow({ item }) {
   );
 }
 
-// Librarian view: كل الحجوزات ببيانات الطالب والكتاب
 export default function Reservations() {
   const navigate = useNavigate();
   const [list, setList] = useState([]);
@@ -106,7 +105,7 @@ export default function Reservations() {
   useEffect(() => {
     setLoading(true);
     load(status);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [status]);
 
   async function handleChange(r, newStatus) {

@@ -210,9 +210,7 @@ tr:hover td {
   max-width: 480px;
 }
 
-/* ================================================================
-   صفحات الدخول والتسجيل: شاشة كاملة (AuthLayout)
-   ================================================================ */
+
 .auth-shell {
   min-height: 100vh;
   display: flex;
@@ -255,7 +253,6 @@ tr:hover td {
   color: var(--brown-900);
 }
 
-/* الجسم: عمودين */
 .auth-body {
   flex: 1;
   display: grid;
@@ -589,4 +586,65 @@ nav .nav-logout:hover {
   height: 180px;
   font-size: 2rem;
   overflow: hidden;
+}
+.card.profile-card {
+  max-width: 760px;
+  width: 100%;
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.avatar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #5d4037;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56px;
+  border: 4px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-btn {
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #5d4037;
+  color: #fff;
+  font-size: 14px;
+  font-weight: normal;
+  margin: 0;
+}
+
+.avatar-btn:hover { opacity: 0.9; }
+
+@media (max-width: 700px) {
+  .profile-layout { grid-template-columns: 1fr; }
+}
+.card.profile-card {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
 }

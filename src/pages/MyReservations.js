@@ -9,7 +9,7 @@ const LABELS = {
   cancelled: "Cancelled",
 };
 
-// student view: حجوزاتي
+
 export default function MyReservations() {
   const navigate = useNavigate();
   const [list, setList] = useState([]);
@@ -33,7 +33,7 @@ export default function MyReservations() {
 
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, []);
 
   async function handleCancel(id) {
