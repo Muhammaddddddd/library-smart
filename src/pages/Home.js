@@ -1,6 +1,7 @@
-    import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getUser } from "../utils/auth";
+import BookForm from "../components/BookForm";
 import { ROLES } from "../constants";
 import { getBooks } from "../utils/books";
 import { useCart } from "../context/CartContext";
@@ -43,6 +44,10 @@ export default function Home() {
           </>
         )}
       </div>
+      <BookForm
+  submitLabel="Add Book"
+  onSubmit={(bookData) => console.log("New book:", bookData)}
+/>
 
       <div className="quick-links">
         <Link to="/books" className="btn">Browse books</Link>
