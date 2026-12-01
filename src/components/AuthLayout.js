@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 
-// رسمة رف كتب بسيطة (SVG): ألوان الكتب من نفس ألوان الموقع
 function ShelfIllustration() {
   const books = [
     { x: 10, h: 92, w: 22, c: "#c8963e" },
@@ -24,7 +23,6 @@ function ShelfIllustration() {
   );
 }
 
-// تصميم مشترك لصفحتي Register و Login: بار علوي + شاشة كاملة (جانب بالصور والعبارات + جانب الفورم)
 export default function AuthLayout({ children }) {
   return (
     <div className="auth-shell">
