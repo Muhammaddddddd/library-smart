@@ -3,22 +3,30 @@ import { Link } from "react-router-dom";
 import { getUser } from "../utils/auth";
 import { ROLES } from "../constants";
 import { getBooks } from "../utils/books";
+import { useCart } from "../context/CartContext";
 import SearchBar from "../components/SearchBar";
 import BookCard from "../components/BookCard";
 
 export default function Books() {
   const user = getUser();
+  const { addToCart, isInCart } = useCart();
   const [books, setBooks] = useState([]);
+  const [notice, setNotice] = useState("");
   const [filters, setFilters] = useState({ query: "", category: "", availableOnly: false });
 
   useEffect(() => {
-    getBooks().then((data) => {
-      setBooks(Array.isArray(data) ? data : []);
-    });
+    getBooks()
+      .then((data) => setBooks(Array.isArray(data) ? data : []))
+      .catch(() => setBooks([]));
   }, []);
 
   function handleFilterChange(name, value) {
     setFilters((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function handleAdd(book) {
+    const ok = addToCart(book);
+    setNotice(ok ? `"${book.title}" added to your basket` : "Could not add this book");
   }
 
   const categories = useMemo(
@@ -52,6 +60,8 @@ export default function Books() {
         <p><Link to="/books/new">+ Add a new book</Link></p>
       )}
 
+      {notice && <p className="success">{notice}</p>}
+
       <p className="result-count">
         {results.length} {results.length === 1 ? "book" : "books"} found
       </p>
@@ -64,10 +74,23 @@ export default function Books() {
         <div className="book-grid">
           {results.map((b) => {
             const bookId = b.id || b._id;
+            const outOfStock = b.copiesAvailable < 1;
+            const inCart = isInCart(bookId);
             return (
               <div key={bookId} className="book-item">
                 <BookCard book={b} />
-                <Link to={`/books/${bookId}`} className="btn btn-primary">
+
+                {user?.role === ROLES.STUDENT && (
+                  <button
+                    className="btn btn-primary"
+                    disabled={outOfStock || inCart}
+                    onClick={() => handleAdd(b)}
+                  >
+                    {outOfStock ? "Out of stock" : inCart ? "In basket" : "Add to cart"}
+                  </button>
+                )}
+
+                <Link to={`/books/${bookId}`} className="btn btn-outline">
                   Reviews
                 </Link>
               </div>
