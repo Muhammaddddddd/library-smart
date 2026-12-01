@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { api, saveSession } from "../utils/auth";
-import { ROLES } from "../constants";
 import AuthLayout from "../components/AuthLayout"; 
 
 
@@ -38,7 +37,7 @@ const navigate = useNavigate();
         body: { email: form.email.trim().toLowerCase(), password: form.password },
       });
       saveSession(token, user);
-      navigate(user.role === ROLES.LIBRARIAN ? "/librarian-profile" : "/student-profile");
+      navigate("/home");
     } catch (e) {
       setErrors({ form: e.message });
     } finally {
