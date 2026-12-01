@@ -16,8 +16,8 @@ export default function Home() {
     getBooks().then(setBooks);
   }, []);
 
-  const isLibrarian = user.role === ROLES.LIBRARIAN;
-  const firstName = user.fullName.split(" ")[0];
+  const isLibrarian = user?.role === ROLES.LIBRARIAN;
+  const firstName = user?.fullName?.split(" ")[0] || "Guest";
 
   const totalCopies = books.reduce((sum, b) => sum + b.copiesAvailable, 0);
   const outOfStock = books.filter((b) => b.copiesAvailable === 0).length;
@@ -44,10 +44,13 @@ export default function Home() {
           </>
         )}
       </div>
-      <BookForm
-  submitLabel="Add Book"
-  onSubmit={(bookData) => console.log("New book:", bookData)}
-/>
+
+      {isLibrarian && (
+        <BookForm
+          submitLabel="Add Book"
+          onSubmit={(bookData) => console.log("New book:", bookData)}
+        />
+      )}
 
       <div className="quick-links">
         <Link to="/books" className="btn">Browse books</Link>
