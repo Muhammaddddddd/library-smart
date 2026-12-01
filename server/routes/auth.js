@@ -76,7 +76,7 @@ router.put("/profile", requireAuth, async (req, res) => {
     const user = await User.findById(req.userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
-    const { fullName, phone = "", faculty, department, interests = "" } = req.body;
+    const { fullName, phone = "", faculty, department, interests = "", photoUrl } = req.body;
 
     if (!fullName || fullName.trim().length < 3)
       return res.status(400).json({ message: "Full name must be at least 3 characters" });
@@ -85,6 +85,15 @@ router.put("/profile", requireAuth, async (req, res) => {
 
     user.fullName = fullName.trim();
     user.phone = phone;
+
+    // الصورة بتتبعت كـ data URL (base64) وتتحفظ مع اليوزر؛ "" معناها شيل الصورة
+    if (photoUrl !== undefined) {
+      if (photoUrl !== "" && !/^data:image\/(png|jpeg|webp);base64,/.test(photoUrl))
+        return res.status(400).json({ message: "Photo must be a PNG, JPEG or WEBP image" });
+      if (photoUrl.length > 1_500_000)
+        return res.status(400).json({ message: "Photo is too large" });
+      user.photoUrl = photoUrl;
+    }
 
     if (user.role === ROLES.STUDENT) {
       if (!FACULTIES.includes(faculty))

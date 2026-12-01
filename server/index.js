@@ -7,7 +7,7 @@ const { MONGO_URI, PORT = 5000, CLIENT_URL = "http://localhost:3000" } = process
 
 const app = express();
 app.use(cors({ origin: CLIENT_URL }));
-app.use(express.json());
+app.use(express.json({ limit: "3mb" })); // صور الأغلفة والبروفايل base64 (حد الصورة 1MB)
 
 let conn = null;
 function connectDB() {

@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, default: "" },
     interests: { type: String, default: "" },
     libraryCard: { type: String },
+    photoUrl: { type: String, default: "" },
     password: { type: String, required: true, select: false },
   },
   {
