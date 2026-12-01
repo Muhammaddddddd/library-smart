@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { getUser, saveUser, isLoggedIn, logout, api } from "../utils/auth";
 import { ROLES, FACULTIES } from "../constants";
 
+
 export default function StudentProfile() {
   const navigate = useNavigate();
   const user = getUser();

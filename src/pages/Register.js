@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../utils/auth";
 import { FACULTIES, ROLES, LIBRARY_DEPARTMENTS } from "../constants";
+import AuthLayout from "../components/AuthLayout"; 
 
 export default function Register() {
   const [form, setForm] = useState({
@@ -67,7 +68,7 @@ export default function Register() {
 }
 
   return (
-    <div className="page bg-page bg-register">
+    <AuthLayout>
       <form className="card" onSubmit={handleSubmit} noValidate>
         <h2>Create your library account</h2>
         <p className="subtitle">Join Smart Library to search, reserve and review books.</p>
@@ -127,6 +128,6 @@ export default function Register() {
         <button type="submit" disabled={loading}>{loading ? "Creating..." : "Create account"}</button>
         <p className="link">Already have an account? <Link to="/login">Log in</Link></p>
       </form>
-    </div>
+   </AuthLayout>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { api, saveSession } from "../utils/auth";
 import { ROLES } from "../constants";
+import AuthLayout from "../components/AuthLayout"; 
 
 export default function Login() {
 const location = useLocation();
@@ -45,7 +46,7 @@ const navigate = useNavigate();
   }
 
   return (
-    <div className="page bg-page bg-login">
+   <AuthLayout>
       <form className="card" onSubmit={handleSubmit} noValidate>
         <h2>Welcome back</h2>
         <p className="subtitle">Log in to search, reserve and review books.</p>
@@ -66,6 +67,6 @@ const navigate = useNavigate();
         <button type="submit" disabled={loading}>{loading ? "Logging in..." : "Log in"}</button>
         <p className="link">Don't have an account? <Link to="/register">Register</Link></p>
       </form>
-    </div>
+   </AuthLayout>
   );
 }

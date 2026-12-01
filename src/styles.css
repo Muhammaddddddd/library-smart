@@ -1,4 +1,3 @@
-
 :root {
   --brown-900: #3e2723;
   --brown-700: #5d4037;
@@ -9,13 +8,9 @@
   --gold:      #c8963e;
 }
 
-
-
 * {
   box-sizing: border-box;
 }
-
-
 
 body {
   margin: 0;
@@ -24,7 +19,6 @@ body {
   color: var(--brown-900);
   line-height: 1.6;
 }
-
 
 nav {
   background: var(--brown-900);
@@ -45,8 +39,6 @@ a {
 nav a:hover {
   color: var(--gold);
 }
-
-
 
 h1 {
   text-align: center;
@@ -69,8 +61,6 @@ h1::after {
   margin: 24px auto;
   padding: 0 16px;
 }
-
-
 
 .form {
   background: var(--paper);
@@ -102,8 +92,6 @@ input:focus, select:focus, textarea:focus {
   border-color: var(--brown-500);
   box-shadow: 0 0 0 3px rgba(141, 110, 99, 0.3);
 }
-
-
 
 button, .btn {
   display: inline-block;
@@ -138,15 +126,14 @@ button:disabled {
 }
 
 .success {
-  color: #3d5a2a;
-  background: #e6efd9;
-  border-left: 4px solid #3d5a2a;
-  padding: 8px 12px;
-  margin-top: 10px;
-  border-radius: 4px;
+  color: #2e7d32;
+  background: #e8f5e9;
+  border: 1px solid #c8e6c9;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
 }
-
-
 
 .profile {
   max-width: 900px;
@@ -191,10 +178,6 @@ tr:hover td {
   background: var(--cream);
 }
 
-
-
-
-
 @media (max-width: 600px) {
   h1 {
     font-size: 1.5rem;
@@ -208,7 +191,6 @@ tr:hover td {
     justify-content: center;
   }
 }
-
 
 .bg-page {
   max-width: none;
@@ -227,12 +209,159 @@ tr:hover td {
   max-width: 480px;
 }
 
-.success {
-  color: #2e7d32;
-  background: #e8f5e9;
-  border: 1px solid #c8e6c9;
-  padding: 10px 12px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  font-size: 0.95rem;
+/* ================================================================
+   صفحات الدخول والتسجيل: شاشة كاملة (AuthLayout)
+   ================================================================ */
+.auth-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+}
+
+/* البار العلوي */
+.auth-topbar {
+  background: var(--brown-900);
+  border-bottom: 4px solid var(--gold);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 32px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.auth-brand {
+  color: var(--paper);
+  font-size: 1.3rem;
+}
+.auth-toplinks {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.auth-toplinks a:hover {
+  color: var(--gold);
+}
+.auth-toplinks a.auth-cta {
+  background: var(--gold);
+  color: var(--brown-900);
+  padding: 8px 18px;
+  border-radius: 6px;
+}
+.auth-toplinks a.auth-cta:hover {
+  background: #d9a64f;
+  color: var(--brown-900);
+}
+
+/* الجسم: عمودين */
+.auth-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* العمود الأول: صورة وعبارات */
+.auth-hero {
+  background: linear-gradient(160deg, var(--brown-900), var(--brown-700));
+  color: var(--paper);
+  padding: 56px;
+  display: flex;
+  justify-content: center;
+}
+.auth-hero-inner {
+  position: sticky;
+  top: 100px;
+  align-self: flex-start;
+  max-width: 460px;
+}
+.auth-shelf {
+  width: 240px;
+  height: auto;
+  display: block;
+  margin-bottom: 8px;
+}
+.auth-hero h2 {
+  font-size: 2.1rem;
+  line-height: 1.25;
+  margin: 18px 0 10px;
+  color: var(--paper);
+}
+.auth-lead {
+  color: var(--brown-300);
+  font-size: 1.1rem;
+  margin: 0 0 28px;
+}
+.auth-points {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 32px;
+}
+.auth-points li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+  font-size: 1.05rem;
+}
+.auth-points li span {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(200, 150, 62, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.auth-quote {
+  border-left: 4px solid var(--gold);
+  padding-left: 16px;
+  margin: 0;
+  font-style: italic;
+  color: var(--brown-300);
+}
+
+/* العمود التاني: الفورم */
+.auth-panel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 24px;
+}
+.auth-panel > * {
+  width: 100%;
+  max-width: 480px;
+}
+
+/* موبايل وشاشات صغيرة */
+@media (max-width: 900px) {
+  .auth-body {
+    grid-template-columns: 1fr;
+  }
+  .auth-hero {
+    padding: 28px 24px;
+  }
+  .auth-hero-inner {
+    position: static;
+    text-align: center;
+  }
+  .auth-shelf {
+    width: 150px;
+    margin: 0 auto;
+  }
+  .auth-hero h2 {
+    font-size: 1.5rem;
+  }
+  .auth-lead {
+    margin-bottom: 0;
+  }
+  .auth-points,
+  .auth-quote {
+    display: none;
+  }
+  .auth-topbar {
+    padding: 12px 16px;
+  }
 }
