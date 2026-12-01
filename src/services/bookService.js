@@ -1,6 +1,4 @@
-// طبقة البيانات: دلوقتي بتحفظ في localStorage علشان الأسبوع الثاني (عرض المكونات).
-// في الأسبوع الثالث بنبدّل جوه الملف ده بس بـ fetch للـ API، والصفحات متتغيرش
-// لأن كل الدوال async أصلاً.
+
 
 const BOOKS_KEY = "books";
 const REVIEWS_KEY = "reviews";
@@ -88,13 +86,11 @@ export async function deleteBook(id) {
   notifyCart();
 }
 
-/* ===================== التقييمات ===================== */
 
 export async function getReviews(bookId) {
   return read(REVIEWS_KEY, []).filter((r) => r.bookId === bookId);
 }
 
-// تقييم واحد لكل مستخدم على كل كتاب: لو قيّم قبل كده نحدّث تقييمه
 export async function addReview(bookId, { rating, comment, userName, userEmail }) {
   const reviews = read(REVIEWS_KEY, []);
   const existing = reviews.find((r) => r.bookId === bookId && r.userEmail === userEmail);
@@ -109,7 +105,6 @@ export async function addReview(bookId, { rating, comment, userName, userEmail }
   }
 }
 
-/* ===================== سلة الحجز ===================== */
 
 export async function getCart() {
   const ids = read(CART_KEY, []);
@@ -133,7 +128,7 @@ export async function removeFromCart(bookId) {
   notifyCart();
 }
 
-// يثبّت الحجز: يقلل عدد النسخ المتاحة ويفضّي السلة
+
 export async function submitReservation(userEmail) {
   const items = await getCart();
   if (items.length === 0) return { ok: false, message: "Your basket is empty" };

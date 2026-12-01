@@ -4,7 +4,6 @@ import BookForm from "../components/BookForm";
 import { createBook } from "../utils/books";
 import { logout } from "../utils/auth";
 
-// إضافة كتاب جديد (librarian بس — محمي في App.js)
 export default function AddBook() {
   const navigate = useNavigate();
   const [error, setError] = useState("");

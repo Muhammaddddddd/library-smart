@@ -4,7 +4,6 @@ import BookForm from "../components/BookForm";
 import { getBook, updateBook } from "../utils/books";
 import { logout } from "../utils/auth";
 
-// تعديل كتاب موجود (librarian بس — محمي في App.js)
 export default function EditBook() {
   const { id } = useParams();
   const navigate = useNavigate();

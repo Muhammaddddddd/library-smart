@@ -1,4 +1,3 @@
-// Controlled component: the parent (Books page) owns the filter values.
 export default function SearchBar({ query, category, availableOnly, categories, onChange }) {
   function handleChange(e) {
     const { name, type, checked, value } = e.target;
