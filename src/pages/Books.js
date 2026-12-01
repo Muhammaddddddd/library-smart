@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { getUser } from "../utils/auth";
 import { ROLES } from "../constants";
+import Reviews from "../components/Reviews";
 import { getBooks } from "../utils/books";
 import SearchBar from "../components/SearchBar";
 import BookCard from "../components/BookCard";
 
 export default function Books() {
+  const [selectedBookId, setSelectedBookId] = useState(null);
   const user = getUser();
   const [books, setBooks] = useState([]);
   const [filters, setFilters] = useState({ query: "", category: "", availableOnly: false });
@@ -47,7 +49,7 @@ export default function Books() {
         onChange={handleFilterChange}
       />
 
-      {user.role === ROLES.LIBRARIAN && (
+      {user?.role === ROLES.LIBRARIAN && (
         <p><Link to="/books/new">+ Add a new book</Link></p>
       )}
 
@@ -62,10 +64,21 @@ export default function Books() {
       ) : (
         <div className="book-grid">
           {results.map((b) => (
-            <BookCard key={b.id} book={b} />
+            <div key={b.id} className="book-item">
+              <BookCard book={b} />
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setSelectedBookId(b.id)}
+              >
+                Reviews
+              </button>
+            </div>
           ))}
         </div>
       )}
+
+      {selectedBookId && <Reviews bookId={selectedBookId} />}
     </div>
   );
 }
