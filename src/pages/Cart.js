@@ -1,68 +1,58 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { getUser } from "../utils/auth";
+import { Link, useNavigate } from "react-router-dom";
 import { getBooks } from "../utils/books";
 import { createReservation } from "../utils/reservations";
+import { logout } from "../utils/auth";
 import { useCart } from "../context/CartContext";
 
 // small buttons inside the table (the global button style is full width)
 const smallBtn = { width: "auto", marginTop: 0, padding: "4px 12px" };
 
 export default function Cart() {
-  const user = getUser();
-  const { items, count, addToCart, decreaseQty, removeFromCart, removeItems, clearCart } =
-    useCart();
+  const navigate = useNavigate();
+  const { items, count, addToCart, decreaseQty, removeFromCart, clearCart } = useCart();
 
   const [books, setBooks] = useState({}); // bookId -> latest book data
   const [message, setMessage] = useState(null); // { type: "success" | "error", text }
   const [submitting, setSubmitting] = useState(false);
 
+  function loadBooks() {
+    return getBooks()
+      .then((list) => {
+        const map = {};
+        list.forEach((b) => {
+          map[b.id] = b;
+        });
+        setBooks(map);
+      })
+      .catch(() => {});
+  }
+
   useEffect(() => {
-    getBooks().then((list) => {
-      const map = {};
-      list.forEach((b) => {
-        map[b.id] = b;
-      });
-      setBooks(map);
-    });
+    loadBooks();
   }, []);
 
-  async function handleSubmit() {
+  // Confirm = الحجز اتم على طول (مفيش request بيروح للـ librarian)
+  async function handleConfirm() {
     setSubmitting(true);
     setMessage(null);
     try {
-      // check availability again at the moment of sending
-      const fresh = await getBooks();
-      const sendable = [];
-      const blocked = [];
-      items.forEach((item) => {
-        const book = fresh.find((b) => b.id === item.id);
-        if (book && book.copiesAvailable >= item.qty) sendable.push(item);
-        else blocked.push(item);
+      await createReservation(items);
+      clearCart();
+      setMessage({
+        type: "success",
+        text: "Your reservation is confirmed. You can see it in My reservations.",
       });
-
-      if (sendable.length === 0) {
-        setMessage({
-          type: "error",
-          text: "None of the books in your cart are available right now.",
-        });
+    } catch (err) {
+      if (err.status === 401) {
+        logout();
+        navigate("/login");
         return;
       }
-
-      await createReservation(user, sendable);
-      removeItems(sendable.map((i) => i.id));
-
-      let text = "Your request was sent to the librarian.";
-      if (blocked.length > 0) {
-        text +=
-          " Not sent because there are not enough copies: " +
-          blocked.map((i) => i.title).join(", ") +
-          ".";
-      }
-      setMessage({ type: "success", text });
-    } catch (err) {
-      setMessage({ type: "error", text: err.message || "Could not send your request" });
+      // مثال: Only 1 copies of "Clean Code" are available
+      setMessage({ type: "error", text: err.message || "Could not confirm your reservation" });
     } finally {
+      await loadBooks(); // نحدّث الأرقام بعد النجاح أو الفشل
       setSubmitting(false);
     }
   }
@@ -76,11 +66,21 @@ export default function Cart() {
     return { text: "Available", color: "#3d5a2a" };
   }
 
+  const hasProblem = items.some((i) => {
+    const b = books[i.id];
+    return !b || b.copiesAvailable < i.qty;
+  });
+
   return (
     <div className="profile">
       <h1>Your cart</h1>
 
-      {message && <p className={message.type}>{message.text}</p>}
+      {message && (
+        <p className={message.type}>
+          {message.text}{" "}
+          {message.type === "success" && <Link to="/my-reservations">View my reservations</Link>}
+        </p>
+      )}
 
       {items.length === 0 ? (
         <div className="card">
@@ -112,11 +112,7 @@ export default function Cart() {
                       {item.author}
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        style={smallBtn}
-                        onClick={() => decreaseQty(item.id)}
-                      >
+                      <button type="button" style={smallBtn} onClick={() => decreaseQty(item.id)}>
                         -
                       </button>{" "}
                       {item.qty}{" "}
@@ -131,11 +127,7 @@ export default function Cart() {
                     </td>
                     <td style={{ color: status.color }}>{status.text}</td>
                     <td>
-                      <button
-                        type="button"
-                        style={smallBtn}
-                        onClick={() => removeFromCart(item.id)}
-                      >
+                      <button type="button" style={smallBtn} onClick={() => removeFromCart(item.id)}>
                         Remove
                       </button>
                     </td>
@@ -149,8 +141,14 @@ export default function Cart() {
             {count} {count === 1 ? "book" : "books"} in your cart
           </p>
 
-          <button type="button" onClick={handleSubmit} disabled={submitting}>
-            {submitting ? "Sending..." : "Send request to librarian"}
+          {hasProblem && (
+            <p className="error">
+              Some books are not available in the quantity you chose. Fix them before confirming.
+            </p>
+          )}
+
+          <button type="button" onClick={handleConfirm} disabled={submitting || hasProblem}>
+            {submitting ? "Confirming..." : "Confirm reservation"}
           </button>
           <button
             type="button"
