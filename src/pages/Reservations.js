@@ -105,7 +105,7 @@ export default function Reservations() {
   useEffect(() => {
     setLoading(true);
     load(status);
-    
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
 
   async function handleChange(r, newStatus) {
