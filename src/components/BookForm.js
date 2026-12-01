@@ -1,11 +1,25 @@
 import { useState } from "react";
 import ImageUpload from "./ImageUpload";
 
-const EMPTY = { title: "", author: "", category: "", description: "", copies: 1, image: "" };
+// initial = كتاب جاي من الـ API (للتعديل) أو فاضي (للإضافة)
+function toForm(book) {
+  return {
+    title: book?.title || "",
+    author: book?.author || "",
+    category: book?.category || "",
+    isbn: book?.isbn || "",
+    description: book?.description || "",
+    copies: book?.copiesTotal ?? 1,
+    coverImage: book?.coverImage || "",
+  };
+}
 
-export default function BookForm({ initial, onSubmit, submitLabel }) {
-  const [form, setForm] = useState({ ...EMPTY, ...initial });
+export default function BookForm({ initial, onSubmit, submitLabel, busy = false }) {
+  const [form, setForm] = useState(() => toForm(initial));
   const [errors, setErrors] = useState({});
+
+  // عدد النسخ المحجوزة حالياً (بس في وضع التعديل)
+  const reserved = initial ? initial.copiesTotal - initial.copiesAvailable : 0;
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -13,11 +27,14 @@ export default function BookForm({ initial, onSubmit, submitLabel }) {
 
   function validate() {
     const err = {};
+    const copies = Number(form.copies);
     if (form.title.trim().length < 2) err.title = "Title is required";
     if (form.author.trim().length < 2) err.author = "Author is required";
     if (!form.category.trim()) err.category = "Category is required";
-    if (form.copies === "" || !Number.isInteger(Number(form.copies)) || Number(form.copies) < 0)
+    if (form.copies === "" || !Number.isInteger(copies) || copies < 0)
       err.copies = "Copies must be a whole number, 0 or more";
+    else if (copies < reserved)
+      err.copies = `${reserved} copies are currently reserved, total can't be less than that`;
     return err;
   }
 
@@ -26,13 +43,18 @@ export default function BookForm({ initial, onSubmit, submitLabel }) {
     const err = validate();
     setErrors(err);
     if (Object.keys(err).length > 0) return;
+
+    const copies = Number(form.copies);
+    // quantity للإضافة (POST) و copiesTotal للتعديل (PUT) — السيرفر بياخد اللي يخصه
     onSubmit({
-      ...form,
       title: form.title.trim(),
       author: form.author.trim(),
       category: form.category.trim(),
+      isbn: form.isbn.trim(),
       description: form.description.trim(),
-      copies: Number(form.copies),
+      coverImage: form.coverImage,
+      quantity: copies,
+      copiesTotal: copies,
     });
   }
 
@@ -50,16 +72,26 @@ export default function BookForm({ initial, onSubmit, submitLabel }) {
       <input name="category" value={form.category} onChange={handleChange} placeholder="e.g. Computer Science" />
       {errors.category && <p className="error">{errors.category}</p>}
 
+      <label>ISBN (optional)</label>
+      <input name="isbn" value={form.isbn} onChange={handleChange} />
+
       <label>Description</label>
       <textarea name="description" rows="4" value={form.description} onChange={handleChange} />
 
-      <label>Available copies</label>
+      <label>Total copies</label>
       <input name="copies" type="number" min="0" value={form.copies} onChange={handleChange} />
+      {initial && (
+        <p className="muted">
+          {reserved} reserved now, {initial.copiesAvailable} available.
+        </p>
+      )}
       {errors.copies && <p className="error">{errors.copies}</p>}
 
-      <ImageUpload value={form.image} onChange={(image) => setForm({ ...form, image })} />
+      <ImageUpload value={form.coverImage} onChange={(coverImage) => setForm({ ...form, coverImage })} />
 
-      <button type="submit" className="btn btn-primary btn-block">{submitLabel}</button>
+      <button type="submit" disabled={busy}>
+        {busy ? "Saving..." : submitLabel}
+      </button>
     </form>
   );
 }

@@ -13,6 +13,8 @@ import Cart from "./pages/Cart";
 import BookDetails from "./pages/BookDetails";
 import Requests from "./pages/Requests";
 import MyReservations from "./pages/MyReservations";
+import AddBook from "./pages/AddBook";
+import EditBook from "./pages/EditBook";
 import { ROLES } from "./constants";
 
 function App() {
@@ -31,6 +33,8 @@ function App() {
           <Route path="/cart" element={<ProtectedRoute role={ROLES.STUDENT}><Cart /></ProtectedRoute>} />
 <Route path="/requests" element={<ProtectedRoute role={ROLES.LIBRARIAN}><Requests /></ProtectedRoute>} />
           <Route path="/my-reservations" element={<ProtectedRoute role={ROLES.STUDENT}><MyReservations /></ProtectedRoute>} />
+          <Route path="/books/new" element={<ProtectedRoute role={ROLES.LIBRARIAN}><AddBook /></ProtectedRoute>} />
+          <Route path="/books/:id/edit" element={<ProtectedRoute role={ROLES.LIBRARIAN}><EditBook /></ProtectedRoute>} />
           <Route path="/books/:id" element={<ProtectedRoute><BookDetails /></ProtectedRoute>} />
         </Routes>
       </CartProvider>

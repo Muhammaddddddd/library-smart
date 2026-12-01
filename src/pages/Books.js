@@ -6,12 +6,14 @@ import { getBooks } from "../utils/books";
 import { useCart } from "../context/CartContext";
 import SearchBar from "../components/SearchBar";
 import BookCard from "../components/BookCard";
+import DeleteBookButton from "../components/DeleteBookButton";
 
 export default function Books() {
   const user = getUser();
   const { addToCart, isInCart } = useCart();
   const [books, setBooks] = useState([]);
   const [notice, setNotice] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
   const [filters, setFilters] = useState({ query: "", category: "", availableOnly: false });
 
   useEffect(() => {
@@ -19,6 +21,12 @@ export default function Books() {
       .then((data) => setBooks(Array.isArray(data) ? data : []))
       .catch(() => setBooks([]));
   }, []);
+
+  function handleDeleted(id) {
+    setBooks((prev) => prev.filter((x) => (x.id || x._id) !== id));
+    setErrorMsg("");
+    setNotice("Book deleted");
+  }
 
   function handleFilterChange(name, value) {
     setFilters((prev) => ({ ...prev, [name]: value }));
@@ -61,6 +69,7 @@ export default function Books() {
       )}
 
       {notice && <p className="success">{notice}</p>}
+      {errorMsg && <p className="error">{errorMsg}</p>}
 
       <p className="result-count">
         {results.length} {results.length === 1 ? "book" : "books"} found
@@ -93,6 +102,19 @@ export default function Books() {
                 <Link to={`/books/${bookId}`} className="btn btn-outline">
                   Reviews
                 </Link>
+
+                {user?.role === ROLES.LIBRARIAN && (
+                  <>
+                    <Link to={`/books/${bookId}/edit`} className="btn">
+                      Edit
+                    </Link>
+                    <DeleteBookButton
+                      book={{ id: bookId, title: b.title }}
+                      onDeleted={handleDeleted}
+                      onError={setErrorMsg}
+                    />
+                  </>
+                )}
               </div>
             );
           })}
