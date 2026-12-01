@@ -506,4 +506,62 @@ input[type="checkbox"] {
   background: #f8e1de;
   color: #8b1a1a;
 }
+/* ===== Navbar upgrade: icons, spacing, hover and active states ===== */
+
+nav {
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+}
+
+nav .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  color: var(--cream);
+  transition: background 0.2s, color 0.2s;
+}
+
+/* hover: soft gold tint */
+nav .nav-link:hover {
+  background: rgba(200, 150, 62, 0.18);
+  color: var(--gold);
+}
+
+/* current page: solid gold pill */
+nav .nav-link.active {
+  background: var(--gold);
+  color: var(--brown-900);
+}
+
+/* logout gets a red tint so it feels different from the page links */
+nav .nav-logout:hover {
+  background: rgba(139, 26, 26, 0.35);
+  color: #f8e1de;
+}
+
+.nav-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.nav-right {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+/* on phones show icons only */
+@media (max-width: 600px) {
+  nav .nav-label {
+    display: none;
+  }
+
+  .nav-right {
+    margin-left: 0;
+  }
+}
 }
