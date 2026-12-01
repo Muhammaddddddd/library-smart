@@ -3,18 +3,28 @@ import Register from "./pages/Register";
 import Login from "./pages/Login";
 import StudentProfile from "./pages/StudentProfile";
 import LibrarianProfile from "./pages/LibrarianProfile";
+import Home from "./pages/Home";
+import Books from "./pages/Books";
+import Navbar from "./components/Navbar";
+import ProtectedRoute from "./components/ProtectedRoute";
+import { CartProvider } from "./context/CartContext";
 import "./styles.css";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/student-profile" element={<StudentProfile />} />
-        <Route path="/librarian-profile" element={<LibrarianProfile />} />
-      </Routes>
+     <BrowserRouter>
+      <CartProvider>
+        <Navbar />
+        <Routes>
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/student-profile" element={<StudentProfile />} />
+          <Route path="/librarian-profile" element={<LibrarianProfile />} />
+          <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="/books" element={<ProtectedRoute><Books /></ProtectedRoute>} />
+        </Routes>
+      </CartProvider>
     </BrowserRouter>
   );
 }
