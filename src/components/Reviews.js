@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getReviews, addReview } from "../services/bookService";
+import { getReviews, addReview } from "../utils/reviews";
 import { getUser } from "../utils/auth";
 
 function Stars({ value }) {
@@ -18,7 +18,7 @@ export default function Reviews({ bookId }) {
   useEffect(() => {
     if (!bookId) return;
     let ignore = false;
-    getReviews(bookId).then((data) => {
+    getReviews(bookId).catch(() => []).then((data) => {
       if (!ignore) {
         setReviews(Array.isArray(data) ? data : []);
       }

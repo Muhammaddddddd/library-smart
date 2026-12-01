@@ -1,0 +1,88 @@
+/* تصميم صفحات الأسبوع الثاني: ملف مستقل علشان ميتعارضش مع styles.css */
+:root {
+  --w2-navy: #16324f;
+  --w2-gold: #d9962b;
+  --w2-bg: #f4f1ea;
+  --w2-paper: #fffdf8;
+  --w2-border: #e2dccb;
+  --w2-muted: #6b7785;
+  --w2-red: #c0392b;
+  --w2-green: #1e8449;
+}
+
+.navbar { background: var(--w2-navy); color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 14px 32px; flex-wrap: wrap; gap: 12px; }
+.nav-brand { color: #fff; font-size: 20px; font-weight: 700; text-decoration: none; }
+.nav-links { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.nav-links a { color: #e8edf2; text-decoration: none; font-size: 15px; }
+.nav-links a:hover { color: var(--w2-gold); }
+
+.container { max-width: 1000px; margin: 0 auto; padding: 28px 16px 60px; }
+.container.narrow { max-width: 620px; }
+.muted { color: var(--w2-muted); }
+.back-link { display: inline-block; margin-bottom: 16px; color: var(--w2-navy); text-decoration: none; font-weight: 600; }
+
+/* أزرار */
+.btn { display: inline-block; width: auto; margin: 0; padding: 10px 20px; border-radius: 8px; border: 1px solid transparent; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; }
+.btn-primary { background: var(--w2-navy); color: #fff; }
+.btn-primary:hover { background: #0f2438; }
+.btn-primary:disabled { background: #9aa5b1; cursor: not-allowed; }
+.btn-outline { background: transparent; color: var(--w2-navy); border-color: var(--w2-navy); }
+.btn-outline:hover { background: #eef2f6; }
+.btn-outline-light { background: transparent; color: #fff; border-color: #fff; padding: 7px 16px; }
+.btn-outline-light:hover { background: rgba(255,255,255,.12); }
+.btn-danger { background: var(--w2-red); color: #fff; }
+.btn-danger:hover { background: #a93226; }
+.btn-block { display: block; width: 100%; margin-top: 20px; }
+
+/* الصفحة الرئيسية */
+.hero { background: linear-gradient(135deg, var(--w2-navy), #24557d); color: #fff; border-radius: 14px; padding: 40px 32px; margin-bottom: 24px; }
+.hero h1 { margin: 0 0 8px; }
+.hero p { margin: 0 0 20px; color: #d6dde5; }
+.hero .btn-primary { background: var(--w2-gold); color: #1f2933; }
+.stats-row { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+.stat-box { background: var(--w2-paper); border: 1px solid var(--w2-border); border-radius: 12px; padding: 16px 28px; text-align: center; }
+.stat-box b { display: block; font-size: 28px; color: var(--w2-navy); }
+.stat-box span { font-size: 13px; color: var(--w2-muted); }
+
+/* البحث */
+.search-bar { display: flex; gap: 12px; margin: 16px 0 24px; flex-wrap: wrap; }
+.search-bar input { flex: 2; min-width: 220px; }
+.search-bar select { flex: 1; min-width: 160px; }
+
+/* شبكة الكتب */
+.book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+.book-card { background: var(--w2-paper); border: 1px solid var(--w2-border); border-radius: 12px; padding: 14px; text-decoration: none; color: inherit; display: block; }
+.book-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.1); }
+.book-card h3 { margin: 12px 0 4px; font-size: 16px; color: var(--w2-navy); }
+.book-cover { background: #ece6d6; border-radius: 8px; height: 180px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.book-cover img { width: 100%; height: 100%; object-fit: cover; }
+.book-cover-placeholder { font-size: 48px; }
+.book-author { margin: 0 0 8px; font-size: 14px; color: var(--w2-muted); }
+
+.pill { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.pill-ok { background: #e3f4e8; color: var(--w2-green); }
+.pill-out { background: #fbe6e3; color: var(--w2-red); }
+.pill-cat { background: #e8edf2; color: var(--w2-navy); }
+
+/* تفاصيل الكتاب */
+.details { display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 32px; }
+.details-cover { width: 240px; height: 320px; background: #ece6d6; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.details-cover img { width: 100%; height: 100%; object-fit: cover; }
+.details-info { flex: 1; min-width: 260px; }
+.details-info h1 { margin: 0 0 4px; }
+.actions { display: flex; gap: 12px; margin: 16px 0 8px; flex-wrap: wrap; }
+
+/* فورم ولوحات */
+.panel { background: var(--w2-paper); border: 1px solid var(--w2-border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+.image-upload { margin-top: 14px; }
+.image-preview { display: block; width: 140px; height: 190px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--w2-border); }
+
+/* التقييمات */
+.reviews h2 small { font-size: 16px; color: var(--w2-muted); font-weight: 400; }
+.review { background: var(--w2-paper); border: 1px solid var(--w2-border); border-radius: 10px; padding: 14px 18px; margin-bottom: 12px; }
+.review p { margin: 6px 0 0; }
+.stars { color: var(--w2-gold); letter-spacing: 2px; }
+
+/* السلة */
+.cart-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--w2-border); }
+.cart-row:last-child { border-bottom: none; }

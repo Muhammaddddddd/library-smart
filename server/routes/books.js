@@ -2,6 +2,7 @@ const router = require("express").Router();
 const mongoose = require("mongoose");
 const Book = require("../models/Book");
 const Reservation = require("../models/Reservation");
+const Review = require("../models/Review");
 const requireAuth = require("../middleware/auth");
 const requireRole = require("../middleware/requireRole");
 const { ROLES } = require("../constants");
@@ -125,6 +126,7 @@ router.delete("/:id", librarianOnly, async (req, res) => {
 
     const book = await Book.findByIdAndDelete(req.params.id);
     if (!book) return res.status(404).json({ message: "Book not found" });
+    await Review.deleteMany({ book: book._id }); // تقييمات الكتاب تتمسح معاه
     res.json({ message: "Book deleted" });
   } catch (e) {
     console.error(e);
