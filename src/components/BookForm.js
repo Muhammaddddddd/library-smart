@@ -3,7 +3,6 @@ import ImageUpload from "./ImageUpload";
 
 const EMPTY = { title: "", author: "", category: "", description: "", copies: 1, image: "" };
 
-// فورم واحد بيتستخدم في إضافة كتاب وتعديل كتاب
 export default function BookForm({ initial, onSubmit, submitLabel }) {
   const [form, setForm] = useState({ ...EMPTY, ...initial });
   const [errors, setErrors] = useState({});
