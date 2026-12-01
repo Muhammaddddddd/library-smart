@@ -1,9 +1,6 @@
 import { useState } from "react";
 
 const MAX_SIZE = 1024 * 1024; // 1MB
-
-
-// في الأسبوع الثالث هنرفعها للسيرفر بـ multer بدل كده.
 export default function ImageUpload({ value, onChange }) {
   const [error, setError] = useState("");
 
