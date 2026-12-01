@@ -24,12 +24,14 @@ export function getToken() {
 export function saveSession(token, user) {
   localStorage.setItem(TOKEN_KEY, token);
   saveUser(user);
+  window.dispatchEvent(new Event("auth-changed")); // السلة بتتبدل حسب اليوزر
 }
 
 export function logout() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
   localStorage.removeItem("loggedIn"); // مفتاح قديم
+  window.dispatchEvent(new Event("auth-changed"));
 }
 
 export function isLoggedIn() {

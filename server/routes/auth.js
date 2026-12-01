@@ -10,7 +10,7 @@ const EMAIL_RE = /^\S+@\S+\.\S+$/;
 // POST /api/auth/register
 router.post("/register", async (req, res) => {
   try {
-    const { fullName = "", studentId = "", email = "", role, faculty = "", department = "", password = "" } = req.body;
+    const { fullName = "", studentId = "", email = "", role, faculty = "", department = "", password = "", librarianCode = "" } = req.body;
 
     if (fullName.trim().length < 3) return res.status(400).json({ message: "Full name must be at least 3 characters" });
     if (!/^\d{6,10}$/.test(studentId)) return res.status(400).json({ message: "ID must be 6 to 10 digits" });
@@ -22,6 +22,13 @@ router.post("/register", async (req, res) => {
       return res.status(400).json({ message: "Please choose your faculty" });
     if (role === ROLES.LIBRARIAN && !LIBRARY_DEPARTMENTS.includes(department))
       return res.status(400).json({ message: "Please choose your department" });
+
+    // تسجيل الـ librarian محتاج كود سري من الـ .env (LIBRARIAN_CODE)
+    if (role === ROLES.LIBRARIAN) {
+      const secret = process.env.LIBRARIAN_CODE;
+      if (!secret) return res.status(403).json({ message: "Librarian sign-up is disabled" });
+      if (librarianCode !== secret) return res.status(403).json({ message: "Wrong librarian code" });
+    }
 
     const cleanEmail = email.trim().toLowerCase();
     if (await User.findOne({ $or: [{ email: cleanEmail }, { studentId }] }))
