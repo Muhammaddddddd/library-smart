@@ -15,10 +15,23 @@ export default function LibrarianProfile() {
     department: user?.department || "",
   });
   const [errors, setErrors] = useState({});
+  const [photoFile, setPhotoFile] = useState(null);
+const [preview, setPreview] = useState(null);
 
   if (!isLoggedIn() || !user || user.role !== ROLES.LIBRARIAN) {
     return <Navigate to="/login" replace />;
   }
+  function handlePhotoChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    setErrors((prev) => ({ ...prev, photo: "Image must be under 2MB" }));
+    return;
+  }
+  setErrors((prev) => ({ ...prev, photo: undefined }));
+  setPhotoFile(file);
+  setPreview(URL.createObjectURL(file));
+}
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -50,6 +63,11 @@ export default function LibrarianProfile() {
       },
     });
     saveUser(updated);
+    if (photoFile) {
+  const fd = new FormData();
+  fd.append("avatar", photoFile);
+  // TODO (leader): await api("/api/auth/avatar", { method: "POST", auth: true, body: fd });
+}
     setEditing(false);
   } catch (e) {
     if (e.status === 401) {
@@ -68,19 +86,63 @@ export default function LibrarianProfile() {
       department: user.department,
     });
     setErrors({});
+    setPhotoFile(null);
+setPreview(null);
     setEditing(false);
+   
+
   }
+  
 
   function handleLogout() {
     logout();
     navigate("/login");
   }
+  const photoSrc = preview || user?.photoUrl;
 
   return (
     <div className="page bg-page bg-librarian">
       <div className="card">
         <h2>Librarian Profile</h2>
         <p className="subtitle">Library staff account</p>
+        <div style={{ textAlign: "center", marginBottom: 16 }}>
+  <div
+    style={{
+      width: 110,
+      height: 110,
+      borderRadius: "50%",
+      overflow: "hidden",
+      background: "#5d4037",
+      color: "#fff",
+      fontSize: 44,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      margin: "0 auto 10px",
+    }}
+  >
+    {photoSrc ? (
+      <img
+        src={photoSrc}
+        alt="Profile"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    ) : (
+      <span>{user.fullName?.charAt(0).toUpperCase()}</span>
+    )}
+  </div>
+
+  {editing && (
+    <>
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={handlePhotoChange}
+      />
+      {errors.photo && <p className="error">{errors.photo}</p>}
+    </>
+  )}
+</div>
 
         <label>Full name</label>
         {editing ? (
@@ -143,4 +205,4 @@ export default function LibrarianProfile() {
       </div>
     </div>
   );
-}
+  }
