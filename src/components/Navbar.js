@@ -7,6 +7,9 @@ function Icon({ children }) {
   return (
     <svg
       className="nav-icon"
+      width="20"
+      height="20"
+      style={{ marginRight: "6px" }}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -98,7 +101,7 @@ export default function Navbar() {
         </NavLink>
       )}
 
-      <div className="nav-right">
+      <div className="nav-right" style={{ marginLeft: "auto", display: "flex", gap: "24px" }}>
         <NavLink
           to={isLibrarian ? "/librarian-profile" : "/student-profile"}
           className={linkClass}
